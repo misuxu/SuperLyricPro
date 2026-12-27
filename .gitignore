@@ -26,3 +26,9 @@ local.properties
 /music_apks/
 /bug_logs/
 .kotlin/
+
+# Pro local signing and release credentials (never commit)
+*.jks
+*.keystore
+signing-info.txt
+/.secrets/

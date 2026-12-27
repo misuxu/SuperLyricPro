@@ -47,12 +47,12 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.hchen.superlyric"
+        applicationId "com.misuxu.superlyricpro"
         minSdk 30
         targetSdk 37
         // noinspection HighAppVersionCode
-        versionCode 2026111400
-        versionName "4.2"
+        versionCode 2026122701
+        versionName "4.2-pro.1"
 
         ndk {
             // noinspection ChromeOsAbiSupport
@@ -134,7 +134,7 @@ androidComponents {
         variant.outputs.forEach { output ->
             def vName = output.versionName.get()
             def vCode = output.versionCode.get()
-            output.outputFileName.set("SuperLyric-v${vName}-${vCode}-${buildType}.apk")
+            output.outputFileName.set("SuperLyricPro-v${vName}-${vCode}-${buildType}.apk")
         }
     }
 }

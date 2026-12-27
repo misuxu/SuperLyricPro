@@ -325,8 +325,15 @@ fun AboutLayout(
                                 )
                             ) {
                                 ArrowPreference(
+                                    title = "misuxu",
+                                    summary = "GitHub | SuperLyricPro",
+                                    onClick = {
+                                        openUrl(context, "https://github.com/misuxu")
+                                    }
+                                )
+                                ArrowPreference(
                                     title = "焕晨",
-                                    summary = "Github | Developer",
+                                    summary = "Github | Upstream Author",
                                     startAction = {
                                         Box(Modifier.padding(end = 8.dp)) {
                                             Icon(
@@ -408,6 +415,12 @@ fun AboutLayout(
                             ) {
                                 ArrowPreference(
                                     title = stringResource(R.string.project_url),
+                                    onClick = {
+                                        openUrl(context, "https://github.com/misuxu/SuperLyricPro")
+                                    }
+                                )
+                                ArrowPreference(
+                                    title = "SuperLyric (Upstream)",
                                     onClick = {
                                         openUrl(context, "https://github.com/HChenX/SuperLyric")
                                     }

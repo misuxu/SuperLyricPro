@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App -->
-    <string name="app_name">SuperLyric</string>
+    <string name="app_name">SuperLyricPro</string>
     <string name="app_details">歌词获取器</string>
 
     <!-- Navigation -->
@@ -11,10 +11,10 @@
 
     <!-- Warning -->
     <string name="warn">警告</string>
-    <string name="service_unavailable">SuperLyric 服务不可用，无法正常传递歌词数据。请安装或启用模块后重启设备。</string>
+    <string name="service_unavailable">SuperLyricPro 服务不可用，无法正常传递歌词数据。请安装或启用模块后重启设备。</string>
     <string name="no_activity">没有可用于打开此链接的应用</string>
     <string name="app_list_permission_title">应用列表权限</string>
-    <string name="app_list_permission_summary">SuperLyric 需要读取已安装应用列表，才能找到受支持的音乐应用。请授予权限后继续。</string>
+    <string name="app_list_permission_summary">SuperLyricPro 需要读取已安装应用列表，才能找到受支持的音乐应用。请授予权限后继续。</string>
     <string name="app_list_permission_denied_summary">应用列表权限已被拒绝，无法扫描受支持的音乐应用。请在系统设置中手动开启。</string>
     <string name="grant">授权</string>
     <string name="go_to_settings">去设置</string>
@@ -134,6 +134,7 @@
     <string name="qq_music">无需额外设置，正常播放即可</string>
     <string name="wangyiyun_music">保持网络畅通，正常播放即可</string>
     <string name="spotify_music">保持网络畅通，正常播放即可</string>
+    <string name="tunefree_music">保持网络畅通，正常播放即可</string>
     <string name="poweramp_music">无需额外设置，正常播放即可</string>
 
     <string name="qishui_music">开启“蓝牙歌词”功能</string>

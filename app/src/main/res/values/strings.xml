@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App -->
-    <string name="app_name">SuperLyric</string>
+    <string name="app_name">SuperLyricPro</string>
     <string name="app_details">Lyrics Finder</string>
 
     <!-- Navigation -->
@@ -11,10 +11,10 @@
 
     <!-- Warning -->
     <string name="warn">Warning</string>
-    <string name="service_unavailable">SuperLyric service is unavailable and cannot transmit lyrics data. Install or enable the module, then reboot the device.</string>
+    <string name="service_unavailable">SuperLyricPro service is unavailable and cannot transmit lyrics data. Install or enable the module, then reboot the device.</string>
     <string name="no_activity">No app is available to open this link</string>
     <string name="app_list_permission_title">App list permission</string>
-    <string name="app_list_permission_summary">SuperLyric needs to read the list of installed apps to find supported music players. Grant the permission to continue.</string>
+    <string name="app_list_permission_summary">SuperLyricPro needs to read the list of installed apps to find supported music players. Grant the permission to continue.</string>
     <string name="app_list_permission_denied_summary">App list permission was denied, so supported music players cannot be listed. Enable it in the system settings.</string>
     <string name="grant">Grant</string>
     <string name="go_to_settings">Settings</string>
@@ -136,6 +136,7 @@
     <string name="qq_music">No additional setup required, play normally</string>
     <string name="wangyiyun_music">Keep network connected, play normally</string>
     <string name="spotify_music">Keep network connected, play normally</string>
+    <string name="tunefree_music">Keep network connected, play normally</string>
     <string name="poweramp_music">No additional setup required, play normally</string>
 
     <string name="qishui_music">Enable the "Bluetooth lyrics" feature</string>
