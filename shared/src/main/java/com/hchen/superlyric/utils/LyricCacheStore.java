@@ -97,8 +97,11 @@ public final class LyricCacheStore {
     public static final String PROVIDER_KUGOU = "Kugou";
     public static final String PROVIDER_QQ = "QQ";
     public static final String PROVIDER_SPOTIFY = "Spotify";
+    public static final String PROVIDER_KUWO = "Kuwo";
+    public static final String PROVIDER_QISHUI = "Qishui";
     private static final String[] ONLINE_PROVIDERS = {
-        PROVIDER_NETEASE, PROVIDER_KUGOU, PROVIDER_QQ, PROVIDER_SPOTIFY
+        PROVIDER_NETEASE, PROVIDER_KUGOU, PROVIDER_QQ, PROVIDER_SPOTIFY,
+        PROVIDER_KUWO, PROVIDER_QISHUI
     };
     private static final Pattern SAFE_SEGMENT = Pattern.compile("[A-Za-z0-9._-]+");
     private static final Pattern SAFE_KEY = Pattern.compile("[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*");

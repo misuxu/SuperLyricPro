@@ -38,6 +38,7 @@ public final class SupportedApps {
         "com.luna.music",
         "com.tencent.qqmusic",
         "com.salt.music",
+        "com.sayqz.tunefreenext.app",
         "com.spotify.music"
     );
 

@@ -34,6 +34,7 @@ import com.hchen.superlyric.provider.qq.QQIdentitySource
 import com.hchen.superlyric.provider.salt.SaltIdentitySource
 import com.hchen.superlyric.provider.soda.SodaIdentitySource
 import com.hchen.superlyric.provider.spotify.SpotifyIdentitySource
+import com.hchen.superlyric.provider.tunefreenext.TuneFreeNextIdentitySource
 import com.hchen.superlyric.shared.SessionHeadersFeed
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -302,5 +303,46 @@ class IdentitySourcesTest {
             assertNull(apple.current(placeholder, "Song", "Artist", 1_000L).stableId)
             assertNull(miui.current(placeholder, "Song", "Artist", 1_000L).stableId)
         }
+    }
+
+    @Test
+    fun `tunefree parses catalog prefixes from metadata and ignores polluted titles`() {
+        val source = TuneFreeNextIdentitySource("TuneFreeNext")
+
+        val netease = source.current("wy:1824230993", "current lyric line", "Artist", 212_936L)
+        assertEquals("tunefree:wy:1824230993", netease.stableId)
+        assertEquals(CatalogId(LyricCatalog.NETEASE, "1824230993"), netease.catalogId)
+        assertEquals("current lyric line", netease.title)
+
+        val qq = source.current(" qq:003pQhFw0oBP5p ", "current lyric line", "Artist", 0L)
+        assertEquals("tunefree:qq:003pQhFw0oBP5p", qq.stableId)
+        assertEquals(CatalogId(LyricCatalog.QQ, "003pQhFw0oBP5p"), qq.catalogId)
+
+        val kuwo = source.current("kw:317511307", "current lyric line", "Artist", 166_010L)
+        assertEquals("tunefree:kw:317511307", kuwo.stableId)
+        assertEquals(CatalogId(LyricCatalog.KUWO, "317511307"), kuwo.catalogId)
+
+        val qishui = source.current("qs:7284443920741058562", "current lyric line", "Artist", 253_735L)
+        assertEquals("tunefree:qs:7284443920741058562", qishui.stableId)
+        assertEquals(CatalogId(LyricCatalog.QISHUI, "7284443920741058562"), qishui.catalogId)
+
+        val unknown = source.current("xy:123", "Song", "Artist", 1_000L)
+        assertEquals("tunefree:xy:123", unknown.stableId)
+        assertNull(unknown.catalogId)
+
+        val malformed = source.current("wy:abc", "Song", "Artist", 1_000L)
+        assertEquals("tunefree:wy:abc", malformed.stableId)
+        assertNull(malformed.catalogId)
+        assertNull(source.current("kw:abc", "Song", "Artist", 1_000L).catalogId)
+        assertNull(source.current("qs:abc", "Song", "Artist", 1_000L).catalogId)
+    }
+
+    @Test
+    fun `tunefree drops placeholder metadata ids but keeps duration for later identity`() {
+        val source = TuneFreeNextIdentitySource("TuneFreeNext")
+        val identity = source.current("unknown", "Song", "Artist", 1_000L)
+        assertNull(identity.stableId)
+        assertNull(identity.catalogId)
+        assertEquals(1_000L, identity.durationMs)
     }
 }

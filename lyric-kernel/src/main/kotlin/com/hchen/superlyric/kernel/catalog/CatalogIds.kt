@@ -28,6 +28,8 @@ enum class LyricCatalog(val namespace: String) {
     KUGOU("kugou"),
     NETEASE("netease"),
     SPOTIFY("spotify"),
+    KUWO("kuwo"),
+    QISHUI("qishui"),
 }
 
 /**
@@ -52,6 +54,7 @@ object CatalogIds {
     private val NUMERIC_ID = Regex("^\\d{1,15}$")
     private val KUGOU_HASH = Regex("^[0-9a-fA-F]{32}$")
     private val SPOTIFY_TRACK_ID = Regex("^[A-Za-z0-9]{16,32}$")
+    private val QISHUI_TRACK_ID = Regex("^\\d{1,20}$")
 
     fun qqMid(raw: String?): String? {
         val value = raw?.trim().orEmpty()
@@ -94,6 +97,13 @@ object CatalogIds {
 
     fun spotifyTrackId(raw: String?): String? =
         raw?.trim()?.takeIf { SPOTIFY_TRACK_ID.matches(it) }
+
+    /** 酷我歌曲 rid（数值，例如 317511307） */
+    fun kuwoRid(raw: String?): Long? = numericId(raw)
+
+    /** 汽水音乐 track_id（雪花 ID，实测 19 位数字）；用字符串保留完整精度 */
+    fun qishuiTrackId(raw: String?): String? =
+        raw?.trim()?.takeIf { QISHUI_TRACK_ID.matches(it) }
 
 
     private fun numericId(raw: String?): Long? =

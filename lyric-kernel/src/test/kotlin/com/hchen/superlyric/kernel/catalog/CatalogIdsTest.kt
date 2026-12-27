@@ -51,6 +51,22 @@ class CatalogIdsTest {
     }
 
     @Test
+    fun `kuwo rid uses the numeric id rule`() {
+        assertEquals(317511307L, CatalogIds.kuwoRid("317511307"))
+        assertEquals(9L, CatalogIds.kuwoRid(" 9 "))
+        assertNull(CatalogIds.kuwoRid("abc"))
+        assertNull(CatalogIds.kuwoRid("0"))
+    }
+
+    @Test
+    fun `qishui track id keeps a nineteen digit snowflake id as text`() {
+        assertEquals("7284443920741058562", CatalogIds.qishuiTrackId("7284443920741058562"))
+        assertNull(CatalogIds.qishuiTrackId("abc"))
+        assertNull(CatalogIds.qishuiTrackId("7284443920741058562x"))
+        assertNull(CatalogIds.qishuiTrackId(""))
+    }
+
+    @Test
     fun `spotify track id is base62 with a bounded length`() {
         assertEquals("4uLU6hMCjMI75M1A2tKUQC", CatalogIds.spotifyTrackId("4uLU6hMCjMI75M1A2tKUQC"))
         assertNull(CatalogIds.spotifyTrackId("../track"))

@@ -89,7 +89,7 @@ class NeteaseApiSource : LyricSource {
 
         // `ifBlank` 而不是 `ifEmpty`：接口在无逐字歌词时会返回空白的 yrc，
         // `ifEmpty` 只认空串，"yrc 空白 + lrc 有效"的组合会丢掉有效的 lrc 并误判无歌词
-        val main = lyricText(payload, "yrc").ifBlank { lyricText(payload, "lrc") }
+        val main = NeteaseLyricText.normalize(lyricText(payload, "yrc").ifBlank { lyricText(payload, "lrc") })
         if (main.isBlank()) {
             // 不构成确定结论。平台对确实没有歌词的曲目会带 `nolyric` 标记，该情形已在上方返回；
             // 走到这里只说明两个端点的歌词通道都空，可能是空壳响应（参数、区域或鉴权导致
@@ -99,8 +99,8 @@ class NeteaseApiSource : LyricSource {
             return LyricOutcome.TransientFailure(null)
         }
 
-        val translation = lyricText(payload, "ytlrc").ifBlank { lyricText(payload, "tlyric") }
-        val phonetic = lyricText(payload, "yromalrc").ifBlank { lyricText(payload, "romalrc") }
+        val translation = NeteaseLyricText.normalize(lyricText(payload, "ytlrc").ifBlank { lyricText(payload, "tlyric") })
+        val phonetic = NeteaseLyricText.normalize(lyricText(payload, "yromalrc").ifBlank { lyricText(payload, "romalrc") })
 
         val doc = LyricDiag.parse(
             sourceName,
