@@ -66,7 +66,7 @@ class TuneFreeNextLyricSourceTest {
         val track = identity(catalog)
         fixture.source.start(track, LyricSource.Session { })
         assertEquals(1, expected.starts)
-        assertEquals(track.copy(title = "", artist = ""), expected.startedIdentity)
+        assertEquals(track, expected.startedIdentity)
         for (fake in listOf(fixture.netease, fixture.qq, fixture.kuwo, fixture.qishui)) {
             if (fake !== expected) assertEquals(0, fake.starts)
         }
@@ -126,7 +126,7 @@ class TuneFreeNextLyricSourceTest {
     }
 
     @Test
-    fun `any host title and artist are stripped before dispatch while identity fields survive`() {
+    fun `host title and artist survive dispatch and blank title gets a stable fallback`() {
         val random = Random(20261227)
         val catalogs = listOf(
             LyricCatalog.NETEASE,
@@ -159,9 +159,10 @@ class TuneFreeNextLyricSourceTest {
             }
             assertEquals(1, expected.starts, "case $case catalog=$catalog")
             val started = expected.startedIdentity
-            assertEquals(track.copy(title = "", artist = ""), started, "case $case catalog=$catalog")
-            assertEquals("", started?.title, "case $case")
-            assertEquals("", started?.artist, "case $case")
+            val expectedTitle = track.title.ifBlank { track.stableId ?: "TuneFreeNext" }
+            assertEquals(track.copy(title = expectedTitle), started, "case $case catalog=$catalog")
+            assertTrue(started?.title?.isNotBlank() == true, "case $case")
+            assertEquals(track.artist, started?.artist, "case $case")
             for (fake in listOf(fixture.netease, fixture.qq, fixture.kuwo, fixture.qishui)) {
                 if (fake !== expected) assertEquals(0, fake.starts, "case $case catalog=$catalog")
             }

@@ -31,9 +31,9 @@ import java.nio.charset.StandardCharsets
  * 并额外保留一份 `byte[]`。响应体大小由对端决定，超大响应可能耗尽宿主内存；
  * 与 zlib 解压炸弹相同，见 `Zlib.MAX_OUTPUT_BYTES` 的说明。
  */
-fun ResponseBody.readTextBounded(
+fun ResponseBody.readBytesBounded(
     maxBytes: Int = LyricCacheStore.MAX_PAYLOAD_BYTES,
-): String {
+): ByteArray {
     val declared = contentLength()
     if (declared > maxBytes) {
         throw IOException("Response body declared $declared bytes, over the $maxBytes limit")
@@ -52,7 +52,12 @@ fun ResponseBody.readTextBounded(
         }
         collected.write(buffer, 0, read)
     }
+    return collected.toByteArray()
+}
 
+fun ResponseBody.readTextBounded(
+    maxBytes: Int = LyricCacheStore.MAX_PAYLOAD_BYTES,
+): String {
     val charset = contentType()?.charset(StandardCharsets.UTF_8) ?: StandardCharsets.UTF_8
-    return collected.toString(charset.name())
+    return String(readBytesBounded(maxBytes), charset)
 }

@@ -57,6 +57,7 @@ object QQNetwork {
 
     private const val URL_PRIMARY = "https://u.y.qq.com/cgi-bin/musicu.fcg"
     private const val URL_FALLBACK = "https://shu6.y.qq.com/cgi-bin/musicu.fcg"
+    private const val URL_SONG_DETAIL = "https://c.y.qq.com/v8/fcg-bin/fcg_play_single_song.fcg"
 
     private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 
@@ -83,7 +84,9 @@ object QQNetwork {
         if (songMid.isBlank() && songId <= 0L) return LyricOutcome.Unsupported("qq: no identifier")
 
         val cacheKey = songMid.trim().ifBlank { songId.toString() }
-        readCached(cacheKey, identity)?.let { return it }
+        readCached(cacheKey, identity)?.let {
+            return enrichWithMetadata(it, songMid, identity, requests, isCurrent)
+        }
 
         var lastFailure: Throwable? = null
         var reachedServer = false
@@ -125,7 +128,7 @@ object QQNetwork {
                         // 只缓存已成功解析的响应（含 lyric / trans / roma 三路密文），
                         // 命中后连鉴权与两次端点尝试都省掉
                         LyricCacheStore.putAsync(null, LyricCacheStore.PROVIDER_QQ, cacheKey, data.toString())
-                        return outcome
+                        return enrichWithMetadata(outcome, songMid, identity, requests, isCurrent)
                     }
                 } catch (t: Throwable) {
                     lastFailure = t
@@ -293,6 +296,63 @@ object QQNetwork {
         return candidates
     }
 
+    internal data class SongMetadata(val title: String, val artist: String, val album: String)
+
+    /** 解析歌曲详情接口第一首结果的元数据；字段全空时返回 null */
+    internal fun parseMetadata(json: JSONObject?): SongMetadata? {
+        val song = json?.optJSONArray("data")?.optJSONObject(0) ?: return null
+        val title = song.optString("name", song.optString("title", "")).trim()
+        val artist = readSingers(song).trim()
+        val albumObject = song.optJSONObject("album")
+        val album = albumObject?.optString("name", "")?.ifBlank { albumObject.optString("title", "") }
+            .orEmpty().trim()
+        if (title.isEmpty() && artist.isEmpty() && album.isEmpty()) return null
+        return SongMetadata(title, artist, album)
+    }
+
+    /** 用歌曲详情接口的真实元数据覆盖宿主写入的歌名、歌手与专辑；查询失败时保留解析结果 */
+    private fun enrichWithMetadata(
+        outcome: LyricOutcome,
+        songMid: String,
+        identity: TrackIdentity,
+        requests: FetchSlot?,
+        isCurrent: () -> Boolean,
+    ): LyricOutcome {
+        if (outcome !is LyricOutcome.Success || !isCurrent()) return outcome
+        val mid = songMid.trim()
+        val metadata = if (mid.isEmpty()) null else
+            parseMetadata(getJson("$URL_SONG_DETAIL?songmid=$mid&format=json&platform=yqq", requests))
+        val doc = outcome.doc
+        val fallbackTitle = identity.stableId?.takeIf(String::isNotBlank)
+            ?: mid.ifBlank { identity.catalogId?.id.orEmpty() }.ifBlank { "qq" }
+        return LyricOutcome.Success(
+            doc.copy(
+                title = (metadata?.title?.ifBlank { doc.title } ?: doc.title).ifBlank { fallbackTitle },
+                artist = metadata?.artist?.ifBlank { doc.artist } ?: doc.artist,
+                album = metadata?.album?.ifBlank { doc.album } ?: doc.album,
+            )
+        )
+    }
+
+    private fun getJson(url: String, requests: FetchSlot?): JSONObject? = try {
+        val request = Request.Builder()
+            .url(url)
+            .header("User-Agent", ANDROID_UA)
+            .header("Referer", "https://y.qq.com/")
+            .build()
+        val call = HttpClients.standard.newCall(request)
+        val execute: () -> String = {
+            call.execute().use { response ->
+                if (!response.isSuccessful) throw IOException("HTTP ${response.code} from $url")
+                response.body.readTextBounded()
+            }
+        }
+        JSONObject(requests?.withCall(call, execute) ?: execute())
+    } catch (t: Throwable) {
+        XposedLog.logD(TAG, "qq song metadata lookup failed: ${t.message}")
+        null
+    }
+
     private fun buildLyricRequest(ct: String, cv: String, songMid: String, songId: Long): String =
         JSONObject().apply {
             put("comm", JSONObject().apply {
@@ -342,8 +402,9 @@ object QQNetwork {
                 text = mainText,
                 translationText = translationText,
                 phoneticText = phoneticText,
-                title = identity.title,
-                artist = identity.artist,
+                // 宿主会把当前歌词行写进 title/artist；真实曲目元数据由歌曲详情接口补齐。
+                title = "",
+                artist = "",
                 durationMs = identity.durationMs,
                 lyricId = identity.stableId,
             )

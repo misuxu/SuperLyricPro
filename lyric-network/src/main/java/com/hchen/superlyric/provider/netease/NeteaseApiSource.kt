@@ -25,6 +25,7 @@ import com.hchen.hooktool.log.XposedLog
 import com.hchen.superlyric.kernel.catalog.CatalogIds
 import com.hchen.superlyric.kernel.catalog.LyricCatalog
 import com.hchen.superlyric.kernel.identity.TrackIdentity
+import com.hchen.superlyric.kernel.model.LyricDoc
 import com.hchen.superlyric.kernel.orchestrate.LyricSource
 import com.hchen.superlyric.kernel.outcome.LyricOutcome
 import com.hchen.superlyric.kernel.pipeline.LyricFormat
@@ -110,8 +111,10 @@ class NeteaseApiSource : LyricSource {
                 text = main,
                 translationText = translation.ifEmpty { null },
                 phoneticText = phonetic.ifEmpty { null },
-                title = identity.title,
-                artist = identity.artist,
+                // 宿主会把当前歌词行写进 title/artist，不能作为曲目元数据传给解析器；
+                // 真实歌名/歌手由下方歌曲详情接口补齐，详情不可用时仅以稳定 ID 兜底。
+                title = "",
+                artist = "",
                 durationMs = identity.durationMs,
                 lyricId = identity.stableId,
             )
@@ -119,6 +122,9 @@ class NeteaseApiSource : LyricSource {
         // 歌词体非空而没有解析出行，说明本次没有读出来，不是平台没有歌词。
         // 判成 NoLyrics 会下发纯音乐占位，把有歌词的曲目钉死
 
+        val enriched = enrichWithMetadata(songId, doc).let {
+            if (it.title.isBlank()) it.copy(title = identity.stableId?.takeIf(String::isNotBlank) ?: songId.toString()) else it
+        }
         XposedLog.logI(
             sourceName,
             "Fetched lyric for id=$songId, lines=${doc.lines.size}, " +
@@ -126,7 +132,22 @@ class NeteaseApiSource : LyricSource {
                     "translation=${doc.lines.any { it.hasTranslation }}, " +
                     "phonetic=${doc.lines.any { it.hasPhonetic }}"
         )
-        return LyricOutcome.Success(doc)
+        return LyricOutcome.Success(enriched)
+    }
+
+    /** 用歌曲详情接口的真实歌名、歌手与专辑覆盖宿主写入的元数据；查询失败时保留解析结果 */
+    private fun enrichWithMetadata(songId: Long, doc: LyricDoc): LyricDoc {
+        val song = get("$URL_DETAIL$songId&ids=%5B$songId%5D")
+            ?.optJSONArray("songs")?.optJSONObject(0) ?: return doc
+        val title = song.optString("name", "").trim()
+        val artist = songArtists(song)
+        val album = song.optJSONObject("album")?.optString("name", "").orEmpty().trim()
+        if (title.isEmpty() && artist.isEmpty() && album.isEmpty()) return doc
+        return doc.copy(
+            title = title.ifBlank { doc.title },
+            artist = artist.ifBlank { doc.artist },
+            album = album.ifBlank { doc.album },
+        )
     }
 
     private fun fetchLyricPayload(songId: Long): JSONObject? {
@@ -325,6 +346,7 @@ class NeteaseApiSource : LyricSource {
         const val URL_V1 = "https://interface3.music.163.com/api/song/lyric/v1"
         const val URL_LEGACY = "https://music.163.com/api/song/lyric"
         const val URL_SEARCH = "https://music.163.com/api/search/get"
+        const val URL_DETAIL = "https://music.163.com/api/song/detail/?id="
 
         const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
