@@ -78,7 +78,3 @@ TuneFreeNext 开启“蓝牙歌词”时会把当前歌词行写进 <code>MediaM
 - 与旧包名 <code>com.hchen.superlyric</code> 的模块同时启用会重复发布，只保留一个。
 - 重启后 HyperLyric 若比 SuperLyric 服务先启动，可能先报“服务暂不可用”；重开 HyperLyric 或点“重启系统界面”即可重连。
 - TuneFreeNext 开启“蓝牙歌词”时界面标题仍可能显示当前歌词行，这是宿主行为；歌词发布不受影响。
-
-## 6. 让 TuneFreeNext 原生接入（可选）
-
-如果 TuneFreeNext 愿意直接接入 SuperLyricApi，可不再依赖本适配；接入说明见 [superlyric-api-integration.md](superlyric-api-integration.md)。

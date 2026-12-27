@@ -70,7 +70,6 @@ TuneFreeNext 的四个音源映射与接口说明见 [docs/tunefreenext/README.m
 - [docs/tunefreenext/README.md](docs/tunefreenext/README.md)：TuneFreeNext 四音源适配
 - [docs/tunefreenext/verification.md](docs/tunefreenext/verification.md)：验证记录
 - [docs/tunefreenext/build-log.md](docs/tunefreenext/build-log.md)：构建与测试记录
-- [docs/tunefreenext/superlyric-api-integration.md](docs/tunefreenext/superlyric-api-integration.md)：给 TuneFreeNext 作者的 SuperLyricApi 接入说明
 - [docs/upstream-sync.md](docs/upstream-sync.md)：上游同步流程与冲突处理
 
 ## API 项目

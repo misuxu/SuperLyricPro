@@ -70,7 +70,6 @@ TuneFreeNext catalog mapping and endpoints: [docs/tunefreenext/README.md](docs/t
 - [docs/tunefreenext/README.md](docs/tunefreenext/README.md): TuneFreeNext four-catalog provider
 - [docs/tunefreenext/verification.md](docs/tunefreenext/verification.md): verification record
 - [docs/tunefreenext/build-log.md](docs/tunefreenext/build-log.md): build and test log
-- [docs/tunefreenext/superlyric-api-integration.md](docs/tunefreenext/superlyric-api-integration.md): SuperLyricApi integration guide for TuneFreeNext authors
 - [docs/upstream-sync.md](docs/upstream-sync.md): upstream sync workflow and conflict handling
 
 ## API project
