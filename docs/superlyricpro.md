@@ -15,19 +15,19 @@
 | 应用名 | SuperLyricPro |
 | applicationId | <code>com.misuxu.superlyricpro</code> |
 | 内部代码命名空间 | <code>com.hchen.superlyric</code>（保留，便于合并上游；不是 APK 的包名） |
-| 当前版本 | <code>4.2-pro.2</code>（versionCode <code>2026122702</code>） |
+| 当前版本 | <code>4.2-pro.3</code>（versionCode <code>2026122703</code>） |
 | 上游基线 | SuperLyric 4.2（281e5cb082b70a0ebe2b3c9453dab43f4713d375） |
 | 签名证书 | CN=SuperLyricPro, O=misuxu, C=CN；SHA-256 <code>15f47825f63aa23d222e6f5b0a97ee438014df4be52fea7174fec3ae75a91c69</code> |
-| 发布产物 | <code>release/SuperLyricPro-v4.2-pro.2-2026122702-release.apk</code>（SHA-256 见 <code>release/SHA256SUMS.txt</code>） |
+| 发布产物 | <code>release/SuperLyricPro-v4.2-pro.3-2026122703-release.apk</code>（SHA-256 见 <code>release/SHA256SUMS.txt</code>） |
 | 默认分支 | <code>pro</code> |
 | 许可 | GPLv3（上游 LICENSE 保持不变） |
 
 ### 版本规则
 
 - 格式 <code>X.Y-pro.N</code>：<code>X.Y</code> 跟随所基于的上游版本，<code>N</code> 是 Pro 自身修订号。
-- 例：当前为 <code>4.2-pro.2</code>；将来合并上游 4.3 后从 <code>4.3-pro.1</code> 开始，Pro 自身修复递增 <code>N</code>。
-- versionCode 使用日期式 <code>YYYYMMDDNN</code>（本次 <code>2026122702</code>），只增不减，保证 Android 覆盖安装。
-- 发布 tag 使用 <code>vX.Y-pro.N</code>（如 <code>v4.2-pro.1</code>、<code>v4.2-pro.2</code>），与上游的 <code>4.2</code> 等 tag 区分。
+- 例：当前为 <code>4.2-pro.3</code>；将来合并上游 4.3 后从 <code>4.3-pro.1</code> 开始，Pro 自身修复递增 <code>N</code>。
+- versionCode 使用日期式 <code>YYYYMMDDNN</code>（本次 <code>2026122703</code>），只增不减，保证 Android 覆盖安装。
+- 发布 tag 使用 <code>vX.Y-pro.N</code>（如 <code>v4.2-pro.1</code>、<code>v4.2-pro.3</code>），与上游的 <code>4.2</code> 等 tag 区分。
 - 修改 versionName/versionCode 时，同步更新本文件、README 与 <code>release/SHA256SUMS.txt</code>；并重打 APK。
 
 ## 3. 签名与发布
@@ -36,7 +36,7 @@
 - 校验 APK：
 
 ~~~bash
-apksigner verify --verbose --print-certs release/SuperLyricPro-v4.2-pro.2-2026122702-release.apk
+apksigner verify --verbose --print-certs release/SuperLyricPro-v4.2-pro.3-2026122703-release.apk
 sha256sum -c release/SHA256SUMS.txt
 ~~~
 
@@ -79,13 +79,13 @@ keyAliasPassword=...
 ./gradlew :app:lintDebug :app:lintRelease
 ~~~
 
-3. 产物：<code>app/build/outputs/apk/release/SuperLyricPro-v4.2-pro.2-2026122702-release.apk</code>，复制到 <code>release/</code> 并更新 <code>SHA256SUMS.txt</code>。
+3. 产物：<code>app/build/outputs/apk/release/SuperLyricPro-v4.2-pro.3-2026122703-release.apk</code>，复制到 <code>release/</code> 并更新 <code>SHA256SUMS.txt</code>。
 
 - 仓库中不包含 <code>local.properties</code>、密钥库、口令或本地镜像配置。
 - 本地构建如遇网络问题，可自行配置 Maven 镜像；不要把本机镜像/路径提交进仓库。
 
 ## 6. 验证状态
 
-- 本次 Pro 构建 <code>4.2-pro.2</code> 完成全量 560 个单元测试、release 构建、lint 与 APK 签名校验（结果见 [tunefreenext/build-log.md](tunefreenext/build-log.md)）。
-- 真机与接口验证记录见 [tunefreenext/verification.md](tunefreenext/verification.md)：网易云 / QQ 已在旧包名 debug 构建上真机验证；酷我 / 汽水已通过真实接口与单测；<code>4.2-pro.2</code> 已复制到手机 release 目录并通过 adb 安装成功，真机取词与状态栏验证待用户完成。
-- 装到设备后建议补测：Pro 冷启动、LSPosed 作用域、四音源取词与切歌、状态栏歌词显示；完成后更新验证记录。
+- 本次 Pro 构建 <code>4.2-pro.3</code> 完成全量 564 个单元测试、debug/release 构建、lint 与 APK 签名校验（结果见 [tunefreenext/build-log.md](tunefreenext/build-log.md)）。
+- 真机与接口验证记录见 [tunefreenext/verification.md](tunefreenext/verification.md)：<code>4.2-pro.3</code> 已复制到手机 release 目录并通过 adb 安装成功；在 HyperOS 4.0.5 / Android 17 上完成网易云、QQ、酷我、汽水四音源真机取词与发布验证（均进入 ACTIVE 并发布），HyperLyric 状态栏可显示歌词。
+- 后续回归建议补测：连续/快速切歌、暂停恢复、蓝牙歌词开关切换、重启后首次连接、与旧包同时启用时只保留一个模块。

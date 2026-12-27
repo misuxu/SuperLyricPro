@@ -1,5 +1,17 @@
 # TuneFreeNext 适配验证记录
 
+## 4.2-pro.3
+
+- 2026-12-27：全量 564 个单元测试、release 构建、lint 与 APK v3 签名校验通过；APK 已复制到手机 <code>Download/DSH-Go/SuperLyricPro/release/</code>，并通过 adb 安装成功（versionName <code>4.2-pro.3</code> / versionCode <code>2026122703</code>）。
+- 真机（Android 17 / HyperOS 4.0.5，TuneFreeNext 5.0.0-beta.1，HyperLyric 8.1）四音源取词结果：
+  - 网易云 <code>wy:1416555838</code>：<code>Fetched lyric for id=1416555838, lines=20, wordTimed=true, translation=true</code> → <code>State -&gt; ACTIVE</code> → <code>Publishing full lyric: lyricId=tunefree:wy:1416555838, lines=20, span=[8950ms..78790ms], hasWords=true, hasTranslation=true</code>。
+  - QQ <code>qq:0037sebg23jTFg</code>：<code>Fetched QRC: lines=58</code> → ACTIVE → 发布 58 行，<code>span=[0ms..246754ms]</code>，hasWords=true；<code>qq:0013lagX15bEtg</code> 50 行，<code>span=[0ms..210038ms]</code>；<code>qq:002Il7Ya1tZ6UZ</code> 47 行，hasTranslation=true，<code>span=[0ms..280964ms]</code>。
+  - 酷我 <code>kw:54737</code>：<code>Fetched word lyric for rid=54737, lines=31, wordTimed=true</code> → ACTIVE → 发布 31 行，<code>span=[0ms..245553ms]</code>，hasWords=true；<code>kw:6686351</code> 49 行，wordTimed=true，hasTranslation=true。
+  - 汽水 <code>qs:7418076054097119249</code> 35 行、<code>qs:6804667589449484289</code> 39 行、<code>qs:6917793199789213697</code> 57 行，全部 KRC 逐字、ACTIVE 并发布。
+  - HyperLyric 状态栏随播放显示当前歌词行。手机网络实测网易云歌曲详情接口返回真实歌名/歌手/专辑（<code>wy:1416555838</code> → Hello Hello / 贝乐虎儿歌），QQ 歌曲详情接口返回真实歌名/歌手/专辑（<code>qq:0037sebg23jTFg</code> → 舍得 / 王唯旖 / 舍得）。
+  - 已知无害现象：<code>wy:20189570</code>（N.W.A - Hello）两个歌词端点均无主歌词通道，重试 3 次后进入 UNAVAILABLE，未下发占位；属于该曲目无可用歌词，不是解析失败。
+- 修复说明：4.2-pro.2 清空 TuneFreeNext 标题导致 <code>AbsPublisher</code> 以 <code>title is blank</code> 丢弃整份歌词，4.2-pro.3 已恢复非空标题并用接口真实元数据覆盖；酷我旧接口返回 <code>status=301</code>，4.2-pro.3 改走 mlyric LRCX 逐字通道成功。
+
 ## 4.2-pro.2
 
 - 2026-12-27：全量 560 个单元测试、release 构建、lint 与 APK v3 签名校验通过；APK 已复制到手机 <code>Download/DSH-Go/SuperLyricPro/release/</code>，并通过 adb 安装成功（versionName <code>4.2-pro.2</code> / versionCode <code>2026122702</code>）。
@@ -43,11 +55,11 @@
 - 汽水：<code>GET https://api.qishui.com/luna/h5/seo_track?track_id=7284443920741058562&amp;device_platform=web</code> → HTTP 200，<code>lyric.content</code> 24 行 KRC 逐字；单测验证解析出 24 行且首行含字级时间；<code>seo_track.track</code> 返回“唯一 / G.E.M. 邓紫棋 / 253735ms”。
 - 说明：汽水裸请求返回 <code>status_code=1000062</code>，补 <code>device_platform=web</code> 与桌面 UA 后正常；酷我需 HTTPS + <code>httpsStatus=1</code>。
 
-## 4. Pro 构建验证（仅静态/单测）
+## 4. Pro 构建验证
 
 - 全量单元测试、release 构建、lint 结果见 [build-log.md](build-log.md)。
-- 未做：Pro APK 安装、LSPosed 作用域配置、Pro 包下的四音源真机取词、状态栏显示。
-- 安装 Pro 后建议补测：
+- 4.2-pro.3 已完成：Pro APK 安装、LSPosed 作用域（system / 网易云音乐 / TuneFreeNext 已勾选）、Pro 包下四音源真机取词、HyperLyric 状态栏显示；详细结果见本文件顶部 4.2-pro.3 一节。
+- 后续回归建议补测：
   1. 冷启动与 LSPosed 启用；
   2. wy / qq / kw / qs 各播放一首，确认解析行数、逐字标记、发布状态；
   3. 连续切歌、快速切歌、暂停/继续；

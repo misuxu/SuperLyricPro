@@ -8,7 +8,7 @@ SuperLyricPro 是基于上游 [SuperLyric](https://github.com/HChenX/SuperLyric)
 - 上游仓库：https://github.com/HChenX/SuperLyric
 - 默认分支：<code>pro</code>（开发与发布）；<code>master</code> 仅作为上游镜像
 - 应用包名：<code>com.misuxu.superlyricpro</code>
-- 当前版本：<code>4.2-pro.2</code>（基于上游 4.2；修复 TuneFreeNext 取词与缓存边界问题，见 [构建与测试记录](docs/tunefreenext/build-log.md)）
+- 当前版本：<code>4.2-pro.3</code>（基于上游 4.2；修复 TuneFreeNext 取词与缓存边界问题，见 [构建与测试记录](docs/tunefreenext/build-log.md)）
 - 上游同步与冲突处理：[docs/upstream-sync.md](docs/upstream-sync.md)
 
 ## 与上游的关系
@@ -62,7 +62,7 @@ TuneFreeNext 的四个音源映射与接口说明见 [docs/tunefreenext/README.m
 - Pro 的包名 <code>com.misuxu.superlyricpro</code> 与上游 <code>com.hchen.superlyric</code> 相互独立。安装 Pro 前请卸载或停用旧包，避免两个模块同时向系统发布歌词。
 - 在 LSPosed 中启用 SuperLyricPro，勾选 <code>system</code> 与需要的音乐应用（TuneFreeNext 需要勾选，另加网易云音乐等按需），然后重启设备。
 - 签名、版本规则、迁移与构建说明见 [docs/superlyricpro.md](docs/superlyricpro.md)。
-- 当前验证状态：网易云 / QQ 已在旧包名 debug 构建上真机验证；酷我 / 汽水已通过真实接口与单元测试，Pro 包尚未在真机安装验证。详见 [docs/tunefreenext/verification.md](docs/tunefreenext/verification.md)。
+- 当前验证状态：<code>4.2-pro.3</code> 已安装到手机，网易云 / QQ / 酷我 / 汽水四音源真机取词与发布全部通过，HyperLyric 状态栏可显示歌词；酷我优先走 LRCX 逐字通道，网易云 / QQ 使用歌曲详情接口真实元数据。详见 [docs/tunefreenext/verification.md](docs/tunefreenext/verification.md)。
 
 ## 文档
 

@@ -8,7 +8,7 @@ SuperLyricPro is a derivative LSPosed lyrics module based on upstream [SuperLyri
 - Upstream: https://github.com/HChenX/SuperLyric
 - Default branch: <code>pro</code> (development and releases); <code>master</code> mirrors upstream only
 - Application ID: <code>com.misuxu.superlyricpro</code>
-- Current version: <code>4.2-pro.2</code> (based on upstream 4.2; fixes TuneFreeNext lyric and cache edge cases, see the [build log](docs/tunefreenext/build-log.md))
+- Current version: <code>4.2-pro.3</code> (based on upstream 4.2; fixes TuneFreeNext lyric and cache edge cases, see the [build log](docs/tunefreenext/build-log.md))
 - Upstream sync and conflict policy: [docs/upstream-sync.md](docs/upstream-sync.md)
 
 ## Relationship with upstream
@@ -62,7 +62,7 @@ TuneFreeNext catalog mapping and endpoints: [docs/tunefreenext/README.md](docs/t
 - Pro uses <code>com.misuxu.superlyricpro</code>, separate from upstream <code>com.hchen.superlyric</code>. Uninstall or disable the old package before installing Pro so both modules do not publish at the same time.
 - Enable SuperLyricPro in LSPosed, select <code>system</code> and the music apps you need (TuneFreeNext must be selected; add others as needed), then reboot.
 - Signing, versioning, migration and build notes: [docs/superlyricpro.md](docs/superlyricpro.md).
-- Verification status: NetEase and QQ were verified on-device with a pre-Pro debug build; Kuwo and Qishui passed live endpoint and unit tests; the Pro build has not been installed on a device yet. See [docs/tunefreenext/verification.md](docs/tunefreenext/verification.md).
+- Verification status: <code>4.2-pro.3</code> is installed on the phone; on-device lyric fetch and publishing passed for all four catalogs (NetEase / QQ / Kuwo / Qishui), and HyperLyric displays lyrics in the status bar. Kuwo uses the word-timed LRCX channel first; NetEase and QQ take real metadata from the song detail endpoints. See [docs/tunefreenext/verification.md](docs/tunefreenext/verification.md).
 
 ## Documentation
 

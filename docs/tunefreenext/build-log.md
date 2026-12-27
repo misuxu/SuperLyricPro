@@ -70,4 +70,16 @@
 - SHA-256：<code>c92312be5966b64c0251ff405e3174795a9781aa614af0ba9eaaf9fd6ef03d3c</code>
 - 签名：APK Signature Scheme v3 校验通过；证书 Subject <code>CN=SuperLyricPro, O=misuxu, C=CN</code>，证书 SHA-256 <code>15f47825f63aa23d222e6f5b0a97ee438014df4be52fea7174fec3ae75a91c69</code>。
 - 版本：<code>com.misuxu.superlyricpro</code>，versionName <code>4.2-pro.2</code>，versionCode <code>2026122702</code>；APK 内含 scope.list 与 TuneFreeNextProvider。
-- 状态：APK 已复制到手机 release 目录并通过 adb 安装成功（versionName <code>4.2-pro.2</code> / versionCode <code>2026122702</code>）；LSPosed 作用域与四音源取词验证待用户完成。
+- 状态：APK 已复制到手机 release 目录并通过 adb 安装成功（versionName <code>4.2-pro.2</code> / versionCode <code>2026122702</code>）。该版本存在标题为空导致歌词被丢弃的缺陷，已由 4.2-pro.3 取代。
+
+## 8. 4.2-pro.3（2026-12-27）
+
+- 变更：修复 4.2-pro.2 清空 TuneFreeNext 标题导致 <code>AbsPublisher</code> 丢弃整份歌词；TuneFreeNext 保留非空标题。酷我优先走 mlyric LRCX 逐字通道（<code>KuwoWordLyricCodec</code>：zlib + 严格 Base64 + XOR <code>yeelion</code>），不可用时回落旧的 songinfoandlrc 接口；网易云、QQ 通过歌曲详情接口覆盖真实歌名/歌手/专辑，详情不可用时用稳定 ID 兜底，宿主歌词行不再进入发布文档或 3.x 载荷；酷我旧接口载荷过滤无效条目并清洗时间标签与换行；汽水无效状态码分类、缓存判定与解析结果一致；在线解析统一走 <code>parseOnlineLyric</code>。
+- 测试：新增酷我 LRCX 编解码测试（随机往返、畸形响应、合成 LRCX 解析），更新分发与元数据回退测试；总计 564 个单元测试，0 失败、0 错误（lyric-kernel 270、shared 70、hook-anchors 8、hooks-id 25、lyric-hook 23、lyric-network 108、lyric-service 52、app 8）。
+- 构建命令：<code>./gradlew --no-daemon --console=plain :lyric-kernel:test :shared:testDebugUnitTest :hook-anchors:testDebugUnitTest :hooks-id:testDebugUnitTest :lyric-hook:testDebugUnitTest :lyric-network:testDebugUnitTest :lyric-service:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:lintDebug :app:lintRelease</code>
+- 结果：BUILD SUCCESSFUL；debug/release 构建与 lint 通过。
+- 产物：<code>release/SuperLyricPro-v4.2-pro.3-2026122703-release.apk</code>（5,293,764 bytes）
+- SHA-256：<code>1186bd957a9794855b1276a53eda39576cf8e7fc640e6e391c0b7d19bd1c58f0</code>
+- 签名：APK Signature Scheme v3 校验通过；证书 Subject <code>CN=SuperLyricPro, O=misuxu, C=CN</code>，证书 SHA-256 <code>15f47825f63aa23d222e6f5b0a97ee438014df4be52fea7174fec3ae75a91c69</code>。
+- 版本：<code>com.misuxu.superlyricpro</code>，versionName <code>4.2-pro.3</code>，versionCode <code>2026122703</code>；APK 内含 scope.list 与 TuneFreeNextProvider。
+- 状态：已复制到手机 release 目录并通过 adb 安装成功；真机四音源取词通过，详见 [verification.md](verification.md)。
