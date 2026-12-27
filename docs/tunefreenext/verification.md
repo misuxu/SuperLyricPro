@@ -1,5 +1,10 @@
 # TuneFreeNext 适配验证记录
 
+## 4.2-pro.2
+
+- 2026-12-27：全量 560 个单元测试、release 构建、lint 与 APK v3 签名校验通过；APK 已复制到手机 <code>Download/DSH-Go/SuperLyricPro/release/</code>，并通过 adb 安装成功（versionName <code>4.2-pro.2</code> / versionCode <code>2026122702</code>）。
+- LSPosed 作用域、四音源取词与状态栏显示由用户验证；完成后在此补充结果。
+
 ## 1. 环境
 
 - 测试设备：Android 17 / HyperOS 4.0.5（arm64）

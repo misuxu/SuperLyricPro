@@ -59,3 +59,15 @@
 
 - 单元测试与构建在本机通过；Pro APK 未安装到手机。
 - 真机与接口验证历史见 [verification.md](verification.md)；安装 Pro 后应补做真机验证并更新本记录。
+
+## 7. 4.2-pro.2（2026-12-27）
+
+- 变更：TuneFreeNext 分发前清空被宿主歌词行污染的 title/artist；酷我过滤无效条目并剥离行内时间标签；网易、酷我、汽水、QQ 统一经 <code>parseOnlineLyric</code> 解析（严格解析失败时回退无时长解析）；汽水无效 track 状态码分类为 Unsupported；缓存判定与解析结果保持一致，避免失败载荷被长期缓存；TuneFreeNextIdentitySource 同步 currentFacts。
+- 测试：新增 6 个属性/分类测试文件，总计 560 个单元测试，0 失败（lyric-kernel 270、shared 70、hook-anchors 8、hooks-id 25、lyric-hook 23、lyric-network 104、lyric-service 52、app 8）。
+- 构建命令：<code>./gradlew --no-daemon --console=plain :lyric-kernel:test :shared:testDebugUnitTest :hook-anchors:testDebugUnitTest :hooks-id:testDebugUnitTest :lyric-hook:testDebugUnitTest :lyric-network:testDebugUnitTest :lyric-service:testDebugUnitTest :app:testDebugUnitTest :app:assembleRelease :app:lintDebug :app:lintRelease -PrequireReleaseSigning=true</code>
+- 结果：BUILD SUCCESSFUL；release 构建与 lint 通过。
+- 产物：<code>release/SuperLyricPro-v4.2-pro.2-2026122702-release.apk</code>（5,277,376 bytes）
+- SHA-256：<code>c92312be5966b64c0251ff405e3174795a9781aa614af0ba9eaaf9fd6ef03d3c</code>
+- 签名：APK Signature Scheme v3 校验通过；证书 Subject <code>CN=SuperLyricPro, O=misuxu, C=CN</code>，证书 SHA-256 <code>15f47825f63aa23d222e6f5b0a97ee438014df4be52fea7174fec3ae75a91c69</code>。
+- 版本：<code>com.misuxu.superlyricpro</code>，versionName <code>4.2-pro.2</code>，versionCode <code>2026122702</code>；APK 内含 scope.list 与 TuneFreeNextProvider。
+- 状态：APK 已复制到手机 release 目录并通过 adb 安装成功（versionName <code>4.2-pro.2</code> / versionCode <code>2026122702</code>）；LSPosed 作用域与四音源取词验证待用户完成。

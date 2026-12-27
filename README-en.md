@@ -8,7 +8,7 @@ SuperLyricPro is a derivative LSPosed lyrics module based on upstream [SuperLyri
 - Upstream: https://github.com/HChenX/SuperLyric
 - Default branch: <code>pro</code> (development and releases); <code>master</code> mirrors upstream only
 - Application ID: <code>com.misuxu.superlyricpro</code>
-- Current version: <code>4.2-pro.1</code> (based on upstream 4.2)
+- Current version: <code>4.2-pro.2</code> (based on upstream 4.2; fixes TuneFreeNext lyric and cache edge cases, see the [build log](docs/tunefreenext/build-log.md))
 - Upstream sync and conflict policy: [docs/upstream-sync.md](docs/upstream-sync.md)
 
 ## Relationship with upstream

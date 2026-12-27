@@ -8,7 +8,7 @@ SuperLyricPro 是基于上游 [SuperLyric](https://github.com/HChenX/SuperLyric)
 - 上游仓库：https://github.com/HChenX/SuperLyric
 - 默认分支：<code>pro</code>（开发与发布）；<code>master</code> 仅作为上游镜像
 - 应用包名：<code>com.misuxu.superlyricpro</code>
-- 当前版本：<code>4.2-pro.1</code>（基于上游 4.2）
+- 当前版本：<code>4.2-pro.2</code>（基于上游 4.2；修复 TuneFreeNext 取词与缓存边界问题，见 [构建与测试记录](docs/tunefreenext/build-log.md)）
 - 上游同步与冲突处理：[docs/upstream-sync.md](docs/upstream-sync.md)
 
 ## 与上游的关系
