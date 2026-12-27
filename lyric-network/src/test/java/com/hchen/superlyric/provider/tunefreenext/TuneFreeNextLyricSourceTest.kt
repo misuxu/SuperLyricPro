@@ -26,6 +26,7 @@ import com.hchen.superlyric.kernel.outcome.LyricOutcome
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import kotlin.random.Random
 
 class TuneFreeNextLyricSourceTest {
     private class FakeSource : LyricSource {
@@ -65,7 +66,7 @@ class TuneFreeNextLyricSourceTest {
         val track = identity(catalog)
         fixture.source.start(track, LyricSource.Session { })
         assertEquals(1, expected.starts)
-        assertEquals(track, expected.startedIdentity)
+        assertEquals(track.copy(title = "", artist = ""), expected.startedIdentity)
         for (fake in listOf(fixture.netease, fixture.qq, fixture.kuwo, fixture.qishui)) {
             if (fake !== expected) assertEquals(0, fake.starts)
         }
@@ -121,6 +122,72 @@ class TuneFreeNextLyricSourceTest {
         fixture.source.cancel()
         for (fake in listOf(fixture.netease, fixture.qq, fixture.kuwo, fixture.qishui)) {
             assertEquals(2, fake.cancels)
+        }
+    }
+
+    @Test
+    fun `any host title and artist are stripped before dispatch while identity fields survive`() {
+        val random = Random(20261227)
+        val catalogs = listOf(
+            LyricCatalog.NETEASE,
+            LyricCatalog.QQ,
+            LyricCatalog.KUWO,
+            LyricCatalog.QISHUI,
+        )
+        val pool = "歌词行文字测试 abcXYZ0123!@#\\t\\n[]{}:/"
+        repeat(300) { case ->
+            val catalog = catalogs[random.nextInt(catalogs.size)]
+            fun text() = buildString {
+                repeat(random.nextInt(0, 41)) { append(pool[random.nextInt(pool.length)]) }
+            }
+            val track = TrackIdentity(
+                source = "TuneFreeNext",
+                stableId = "tunefree:test:" + case,
+                title = text(),
+                artist = text(),
+                durationMs = random.nextLong(0L, 600_000L),
+                catalogId = CatalogId(catalog, "id-" + case),
+            )
+            val fixture = Fixture()
+            fixture.source.start(track, LyricSource.Session { })
+            val expected = when (catalog) {
+                LyricCatalog.NETEASE -> fixture.netease
+                LyricCatalog.QQ -> fixture.qq
+                LyricCatalog.KUWO -> fixture.kuwo
+                LyricCatalog.QISHUI -> fixture.qishui
+                else -> error("unexpected catalog $catalog")
+            }
+            assertEquals(1, expected.starts, "case $case catalog=$catalog")
+            val started = expected.startedIdentity
+            assertEquals(track.copy(title = "", artist = ""), started, "case $case catalog=$catalog")
+            assertEquals("", started?.title, "case $case")
+            assertEquals("", started?.artist, "case $case")
+            for (fake in listOf(fixture.netease, fixture.qq, fixture.kuwo, fixture.qishui)) {
+                if (fake !== expected) assertEquals(0, fake.starts, "case $case catalog=$catalog")
+            }
+        }
+    }
+
+    @Test
+    fun `catalogs without a tunefree source are unsupported and never dispatched`() {
+        val supported = setOf(
+            LyricCatalog.NETEASE,
+            LyricCatalog.QQ,
+            LyricCatalog.KUWO,
+            LyricCatalog.QISHUI,
+        )
+        val unsupported = LyricCatalog.values().filter { it !in supported }
+        assertTrue(unsupported.isNotEmpty())
+        for (catalog in unsupported) {
+            val fixture = Fixture()
+            val outcomes = mutableListOf<LyricOutcome>()
+            val track = identity(catalog).copy(title = "当前歌词行", artist = "歌手")
+            fixture.source.start(track, LyricSource.Session { outcomes += it })
+            for (fake in listOf(fixture.netease, fixture.qq, fixture.kuwo, fixture.qishui)) {
+                assertEquals(0, fake.starts, "catalog=$catalog")
+            }
+            assertEquals(1, outcomes.size, "catalog=$catalog")
+            assertTrue(outcomes.single() is LyricOutcome.Unsupported, "catalog=$catalog")
         }
     }
 }

@@ -19,6 +19,7 @@
 package com.hchen.superlyric.provider.kuwo
 
 import com.hchen.superlyric.kernel.identity.TrackIdentity
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.roundToLong
@@ -40,23 +41,11 @@ internal object KuwoLyricPayload {
     )
 
     fun hasLyrics(payload: JSONObject): Boolean =
-        payload.optJSONObject("data")?.optJSONArray("lrclist")?.length()?.let { it > 0 } == true
+        validEntries(payload.optJSONObject("data")?.optJSONArray("lrclist")).isNotEmpty()
 
     fun parse(payload: JSONObject, identity: TrackIdentity): Lyric? {
         val data = payload.optJSONObject("data") ?: return null
-        val list = data.optJSONArray("lrclist") ?: return null
-        if (list.length() == 0) return null
-
-        val entries = ArrayList<Pair<Long, String>>()
-        for (index in 0 until list.length()) {
-            val item = list.optJSONObject(index) ?: continue
-            val text = item.optString("lineLyric", "").trim()
-            if (text.isEmpty()) continue
-            val seconds = item.optString("time", "").toDoubleOrNull() ?: continue
-            if (seconds.isNaN() || seconds.isInfinite() || seconds < 0.0) continue
-            entries += (seconds * 1000.0).roundToLong() to text
-            if (entries.size >= MAX_LINES) break
-        }
+        val entries = validEntries(data.optJSONArray("lrclist"))
         if (entries.isEmpty()) return null
 
         val lrc = entries.sortedBy { it.first }.joinToString("\n") { (startMs, text) ->
@@ -75,5 +64,31 @@ internal object KuwoLyricPayload {
         return Lyric(lrc = lrc, title = title, artist = artist, album = album, durationMs = durationMs)
     }
 
+    private fun validEntries(list: JSONArray?): List<Pair<Long, String>> {
+        if (list == null) return emptyList()
+        val entries = ArrayList<Pair<Long, String>>()
+        for (index in 0 until list.length()) {
+            val item = list.optJSONObject(index) ?: continue
+            val text = sanitizeText(item.optString("lineLyric", ""))
+            if (text.isEmpty()) continue
+            val seconds = item.optString("time", "").toDoubleOrNull() ?: continue
+            if (seconds.isNaN() || seconds.isInfinite() || seconds < 0.0) continue
+            val startMs = (seconds * 1000.0).roundToLong()
+            // LRC 分钟只接受 1 到 3 位；超出 999 分钟的行会让整份载荷缓存后也永远解析失败
+            if (startMs / 60_000L > MAX_MINUTES) continue
+            entries += startMs to text
+            if (entries.size >= MAX_LINES) break
+        }
+        return entries
+    }
+
     private const val MAX_LINES = 5_000
+    private const val MAX_MINUTES = 999L
+
+    private val LINE_BREAKS = Regex("""[\r\n\u0085\u2028\u2029]+""")
+    private val TIMESTAMP_TAG = Regex("""\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?]""")
+
+    /** 文本行里的换行会把一条歌词拆成两条，行内时间标签会被当成多时间戳行甚至让整份载荷无法解析 */
+    private fun sanitizeText(raw: String): String =
+        TIMESTAMP_TAG.replace(LINE_BREAKS.replace(raw, " "), "").trim()
 }

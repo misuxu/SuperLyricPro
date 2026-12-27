@@ -38,6 +38,7 @@ import com.hchen.superlyric.provider.tunefreenext.TuneFreeNextIdentitySource
 import com.hchen.superlyric.shared.SessionHeadersFeed
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class IdentitySourcesTest {
@@ -344,5 +345,31 @@ class IdentitySourcesTest {
         assertNull(identity.stableId)
         assertNull(identity.catalogId)
         assertEquals(1_000L, identity.durationMs)
+    }
+
+    @Test
+    fun `tunefree updates current facts and notifies subscribers`() {
+        val source = TuneFreeNextIdentitySource("TuneFreeNext")
+        val seen = ArrayList<String?>()
+        val subscription = source.subscribe { seen += it.identity.stableId }
+        assertTrue(seen.isEmpty())
+
+        val first = source.current("wy:1824230993", "current lyric line", "Artist", 212_936L)
+        assertEquals(first, source.currentFacts()?.identity)
+        assertEquals(listOf("tunefree:wy:1824230993"), seen)
+
+        val second = source.current("kw:317511307", "另一句歌词", "Artist", 166_010L)
+        assertEquals(second, source.currentFacts()?.identity)
+        assertEquals(listOf("tunefree:wy:1824230993", "tunefree:kw:317511307"), seen)
+
+        val late = ArrayList<String?>()
+        val lateSubscription = source.subscribe { late += it.identity.stableId }
+        assertEquals(listOf("tunefree:kw:317511307"), late)
+
+        subscription.close()
+        lateSubscription.close()
+        source.current("qs:7284443920741058562", "歌词", "Artist", 1_000L)
+        assertEquals(listOf("tunefree:wy:1824230993", "tunefree:kw:317511307"), seen)
+        assertEquals(1, late.size)
     }
 }

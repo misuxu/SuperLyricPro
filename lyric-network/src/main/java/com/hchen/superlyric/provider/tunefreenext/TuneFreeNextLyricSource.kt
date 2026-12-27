@@ -55,7 +55,9 @@ class TuneFreeNextLyricSource internal constructor(
                 return
             }
         }
-        source.start(identity, session)
+        // 宿主会把当前歌词行写进 title/artist，而 wy/qq 接口不返回曲名；分发时清空，
+        // 避免发布文档和 3.x 载荷带出被污染的标题/歌手。
+        source.start(identity.copy(title = "", artist = ""), session)
     }
 
     override fun cancel() {

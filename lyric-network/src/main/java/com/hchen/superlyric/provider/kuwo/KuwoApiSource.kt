@@ -27,10 +27,10 @@ import com.hchen.superlyric.kernel.outcome.LyricOutcome
 import com.hchen.superlyric.kernel.pipeline.LyricFormat
 import com.hchen.superlyric.kernel.pipeline.LyricRequest
 import com.hchen.superlyric.network.HttpClients
+import com.hchen.superlyric.network.parseOnlineLyric
 import com.hchen.superlyric.network.readTextBounded
 import com.hchen.superlyric.provider.base.FetchSlot
 import com.hchen.superlyric.utils.LyricCacheStore
-import com.hchen.superlyric.utils.LyricDiag
 import okhttp3.Request
 import org.json.JSONObject
 import java.nio.charset.StandardCharsets
@@ -62,7 +62,7 @@ class KuwoApiSource : LyricSource {
         val lyric = KuwoLyricPayload.parse(payload, identity)
             ?: return LyricOutcome.TransientFailure(null)
 
-        val doc = LyricDiag.parse(
+        val doc = parseOnlineLyric(
             sourceName,
             LyricRequest(
                 format = LyricFormat.GENERAL,

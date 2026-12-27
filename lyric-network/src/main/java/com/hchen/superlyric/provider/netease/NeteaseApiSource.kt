@@ -28,8 +28,10 @@ import com.hchen.superlyric.kernel.identity.TrackIdentity
 import com.hchen.superlyric.kernel.orchestrate.LyricSource
 import com.hchen.superlyric.kernel.outcome.LyricOutcome
 import com.hchen.superlyric.kernel.pipeline.LyricFormat
+import com.hchen.superlyric.kernel.pipeline.LyricPipeline
 import com.hchen.superlyric.kernel.pipeline.LyricRequest
 import com.hchen.superlyric.network.HttpClients
+import com.hchen.superlyric.network.parseOnlineLyric
 import com.hchen.superlyric.network.readTextBounded
 import com.hchen.superlyric.provider.base.FetchSlot
 import com.hchen.superlyric.publisher.AbsPublisher
@@ -87,10 +89,9 @@ class NeteaseApiSource : LyricSource {
             return LyricOutcome.NoLyrics("netease: platform reports nolyric")
         }
 
-        // `ifBlank` 而不是 `ifEmpty`：接口在无逐字歌词时会返回空白的 yrc，
-        // `ifEmpty` 只认空串，"yrc 空白 + lrc 有效"的组合会丢掉有效的 lrc 并误判无歌词
-        val main = NeteaseLyricText.normalize(lyricText(payload, "yrc").ifBlank { lyricText(payload, "lrc") })
-        if (main.isBlank()) {
+        // 优先 yrc；yrc 空白或规范化后解析不成立时回退 lrc，两个通道都不可用才算失败
+        val main = mainLyricText(payload)
+        if (main == null) {
             // 不构成确定结论。平台对确实没有歌词的曲目会带 `nolyric` 标记，该情形已在上方返回；
             // 走到这里只说明两个端点的歌词通道都空，可能是空壳响应（参数、区域或鉴权导致
             // 本模块没取到），而不是平台就该曲目表态。判成 NoLyrics 会把有歌词的曲目
@@ -102,7 +103,7 @@ class NeteaseApiSource : LyricSource {
         val translation = NeteaseLyricText.normalize(lyricText(payload, "ytlrc").ifBlank { lyricText(payload, "tlyric") })
         val phonetic = NeteaseLyricText.normalize(lyricText(payload, "yromalrc").ifBlank { lyricText(payload, "romalrc") })
 
-        val doc = LyricDiag.parse(
+        val doc = parseOnlineLyric(
             sourceName,
             LyricRequest(
                 format = LyricFormat.GENERAL,
@@ -170,7 +171,7 @@ class NeteaseApiSource : LyricSource {
         val bytes = LyricCacheStore.getBytes(null, LyricCacheStore.PROVIDER_NETEASE, key) ?: return null
 
         val payload = runCatching { JSONObject(String(bytes, StandardCharsets.UTF_8)) }.getOrNull()
-        if (payload != null && hasMainLyricChannel(payload)) {
+        if (payload != null && !payload.optBoolean("nolyric", false) && hasMainLyricChannel(payload)) {
             XposedLog.logD(sourceName, "Lyric disk cache hit for id=$key")
             LyricDiag.dumpNeteaseChannels("NeteaseApi/Disk", key, payload)
             return payload
@@ -186,17 +187,6 @@ class NeteaseApiSource : LyricSource {
         LyricCacheStore.putAsync(null, LyricCacheStore.PROVIDER_NETEASE, songId.toString(), payload.toString())
         return payload
     }
-
-    /**
-     * 判断响应里是否真的带了任何一路歌词
-     *
-     * V1 端点若版本参数全为 0，服务端会返回结构完整但内容全空的 JSON。
-     * 判据必须是 `isNotBlank` 而非 `isNotEmpty`：接口在无逐字歌词时会返回空白的
-     * yrc，用 `isNotEmpty` 会把空白算作带歌词，于是不再回退 legacy 端点，
-     * 最终把有歌词的曲目判成无歌词
-     */
-    private fun hasMainLyricChannel(payload: JSONObject): Boolean =
-        lyricText(payload, "yrc").isNotBlank() || lyricText(payload, "lrc").isNotBlank()
 
     /** 按标题与歌手检索 songId；未命中或读取失败时返回 null，均按可重试失败处理 */
     private fun searchSongId(identity: TrackIdentity): Long? {
@@ -247,9 +237,6 @@ class NeteaseApiSource : LyricSource {
 
     private fun songIdOf(identity: TrackIdentity): Long? =
         CatalogIds.lyricId(identity, LyricCatalog.NETEASE, CatalogIds::neteaseSongId)
-
-    private fun lyricText(payload: JSONObject, key: String): String =
-        payload.optJSONObject(key)?.optString("lyric", "").orEmpty()
 
     private fun post(url: String, body: String): JSONObject? = try {
         val request = Request.Builder()
@@ -334,7 +321,7 @@ class NeteaseApiSource : LyricSource {
         return value
     }
 
-    private companion object {
+    internal companion object {
         const val URL_V1 = "https://interface3.music.163.com/api/song/lyric/v1"
         const val URL_LEGACY = "https://music.163.com/api/song/lyric"
         const val URL_SEARCH = "https://music.163.com/api/search/get"
@@ -345,5 +332,24 @@ class NeteaseApiSource : LyricSource {
 
         val FORM_MEDIA_TYPE = "application/x-www-form-urlencoded; charset=utf-8".toMediaType()
 
+        fun lyricText(payload: JSONObject, key: String): String =
+            payload.optJSONObject(key)?.optString("lyric", "").orEmpty()
+
+        /**
+         * 选出第一条规范化后能解析出歌词行的主通道；yrc 空白、只有 JSON 空壳或无时间行时
+         * 回退 lrc，两者都不可用返回 null。
+         */
+        fun mainLyricText(payload: JSONObject): String? {
+            for (key in listOf("yrc", "lrc")) {
+                val normalized = NeteaseLyricText.normalize(lyricText(payload, key))
+                if (normalized.isBlank()) continue
+                if (LyricPipeline.parse(LyricRequest(format = LyricFormat.GENERAL, text = normalized)) != null) {
+                    return normalized
+                }
+            }
+            return null
+        }
+
+        fun hasMainLyricChannel(payload: JSONObject): Boolean = mainLyricText(payload) != null
     }
 }

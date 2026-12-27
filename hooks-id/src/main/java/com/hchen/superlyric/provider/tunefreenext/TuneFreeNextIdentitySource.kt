@@ -24,6 +24,7 @@ import com.hchen.superlyric.kernel.catalog.CatalogId
 import com.hchen.superlyric.kernel.catalog.CatalogIds
 import com.hchen.superlyric.kernel.catalog.LyricCatalog
 import com.hchen.superlyric.kernel.identity.TrackIdentity
+import com.hchen.superlyric.shared.HostTrackFacts
 import com.hchen.superlyric.shared.hostString
 
 /**
@@ -45,7 +46,7 @@ class TuneFreeNextIdentitySource(private val providerTag: String) : BaseIdentity
 
     internal fun current(mediaId: String, title: String, artist: String, durationMs: Long): TrackIdentity {
         val rawId = mediaId.trim()
-        return TrackIdentity(
+        val identity = TrackIdentity(
             source = providerTag,
             stableId = TrackIdentity.stableId(NAMESPACE, rawId),
             title = title,
@@ -53,6 +54,8 @@ class TuneFreeNextIdentitySource(private val providerTag: String) : BaseIdentity
             durationMs = durationMs,
             catalogId = catalogIdOf(rawId),
         )
+        update(HostTrackFacts(identity))
+        return identity
     }
 
     internal companion object {

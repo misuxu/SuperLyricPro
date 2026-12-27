@@ -19,6 +19,9 @@
 package com.hchen.superlyric.provider.qishui
 
 import com.hchen.superlyric.kernel.identity.TrackIdentity
+import com.hchen.superlyric.kernel.pipeline.LyricFormat
+import com.hchen.superlyric.kernel.pipeline.LyricPipeline
+import com.hchen.superlyric.kernel.pipeline.LyricRequest
 import org.json.JSONObject
 
 /**
@@ -36,9 +39,13 @@ internal object QishuiLyricPayload {
         val durationMs: Long,
     )
 
-    fun hasLyrics(payload: JSONObject): Boolean =
-        payload.optInt("status_code", 0) == 0 &&
-                payload.optJSONObject("lyric")?.optString("content", "")?.isNotBlank() == true
+    fun hasLyrics(payload: JSONObject): Boolean {
+        if (payload.optInt("status_code", 0) != 0) return false
+        val content = payload.optJSONObject("lyric")?.optString("content", "")?.trim().orEmpty()
+        if (content.isEmpty()) return false
+        // 只有管线真的解析出行才算可用：空白或没有时间轴的内容写盘后会永久命中失败
+        return LyricPipeline.parse(LyricRequest(format = LyricFormat.GENERAL, text = content)) != null
+    }
 
     fun parse(payload: JSONObject, identity: TrackIdentity): Lyric? {
         if (payload.optInt("status_code", 0) != 0) return null

@@ -28,6 +28,7 @@ import com.hchen.superlyric.kernel.pipeline.LyricFormat
 import com.hchen.superlyric.kernel.pipeline.LyricRequest
 import com.hchen.superlyric.match.LyricScorer
 import com.hchen.superlyric.network.HttpClients
+import com.hchen.superlyric.network.parseOnlineLyric
 import com.hchen.superlyric.network.readTextBounded
 import com.hchen.superlyric.provider.base.FetchSlot
 import com.hchen.superlyric.utils.LyricCacheStore
@@ -334,7 +335,7 @@ object QQNetwork {
             .onFailure { XposedLog.logD(TAG, "qq: roma channel undecodable: ${it.message}") }
             .getOrNull()
 
-        val doc = LyricDiag.parse(
+        val doc = parseOnlineLyric(
             TAG,
             LyricRequest(
                 format = LyricFormat.QRC,

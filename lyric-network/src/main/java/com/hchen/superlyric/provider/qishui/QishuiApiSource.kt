@@ -27,10 +27,10 @@ import com.hchen.superlyric.kernel.outcome.LyricOutcome
 import com.hchen.superlyric.kernel.pipeline.LyricFormat
 import com.hchen.superlyric.kernel.pipeline.LyricRequest
 import com.hchen.superlyric.network.HttpClients
+import com.hchen.superlyric.network.parseOnlineLyric
 import com.hchen.superlyric.network.readTextBounded
 import com.hchen.superlyric.provider.base.FetchSlot
 import com.hchen.superlyric.utils.LyricCacheStore
-import com.hchen.superlyric.utils.LyricDiag
 import okhttp3.Request
 import org.json.JSONObject
 import java.nio.charset.StandardCharsets
@@ -59,14 +59,11 @@ class QishuiApiSource : LyricSource {
             ?: return LyricOutcome.Unsupported("qishui: no identifier")
 
         val payload = fetchPayload(trackId) ?: return LyricOutcome.TransientFailure(null)
-        val status = payload.optInt("status_code", 0)
-        if (status == 1000005) {
-            return LyricOutcome.Unsupported("qishui: invalid track id")
-        }
+        failureFor(payload)?.let { return it }
         val lyric = QishuiLyricPayload.parse(payload, identity)
             ?: return LyricOutcome.TransientFailure(null)
 
-        val doc = LyricDiag.parse(
+        val doc = parseOnlineLyric(
             sourceName,
             LyricRequest(
                 format = LyricFormat.GENERAL,
@@ -90,10 +87,10 @@ class QishuiApiSource : LyricSource {
         readCached(trackId)?.let { return it }
 
         val json = get("$URL_PREFIX" + trackId + "&device_platform=web") ?: return null
-        if (json.optInt("status_code", 0) != 0 || !QishuiLyricPayload.hasLyrics(json)) {
+        if (!QishuiLyricPayload.hasLyrics(json)) {
             XposedLog.logD(sourceName, "No usable lyric payload for track=" + trackId +
                     ", status=" + json.optInt("status_code", 0))
-            return null
+            return json
         }
         LyricCacheStore.putAsync(null, LyricCacheStore.PROVIDER_QISHUI, trackId, json.toString())
         return json
@@ -132,9 +129,22 @@ class QishuiApiSource : LyricSource {
         null
     }
 
-    private companion object {
-        const val URL_PREFIX = "https://api.qishui.com/luna/h5/seo_track?track_id="
-        const val USER_AGENT =
+    internal companion object {
+        private val INVALID_TRACK_STATUS_CODES = setOf(1000005, 1000091)
+
+        fun failureFor(payload: JSONObject): LyricOutcome? {
+            val status = payload.optInt("status_code", 0)
+            return when {
+                status in INVALID_TRACK_STATUS_CODES ->
+                    LyricOutcome.Unsupported("qishui: invalid track id")
+
+                status != 0 -> LyricOutcome.TransientFailure(null)
+                else -> null
+            }
+        }
+
+        private const val URL_PREFIX = "https://api.qishui.com/luna/h5/seo_track?track_id="
+        private const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
                     "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     }
